@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Planning Conquista — Diciembre 2026</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root{
+  --bg:#f4f5f7;--card:#fff;--ink:#1b2430;--muted:#6b7684;--line:#e4e7eb;
+  --brand:#0e2a47;--brand2:#1f4e79;
+  --ok:#1e9e6a;--bad:#d64545;--prog:#2f6fd6;--pend:#e0a116;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:14px}
+header{background:linear-gradient(120deg,var(--brand),var(--brand2));color:#fff;padding:20px 28px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+header h1{margin:0;font-size:22px;letter-spacing:.3px}
+header .sub{opacity:.8;font-size:13px;margin-top:4px}
+.upl{display:flex;gap:8px;align-items:center}
+.btn{background:#fff;color:var(--brand);border:none;border-radius:8px;padding:8px 14px;font-weight:600;cursor:pointer;font-size:13px}
+.btn.ghost{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.5)}
+main{padding:20px 28px;max-width:1500px;margin:0 auto}
+.filters{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px;display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-bottom:16px}
+.filters label{display:flex;flex-direction:column;font-size:11px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.4px;gap:4px}
+.filters select,.filters input{border:1px solid var(--line);border-radius:8px;padding:7px 10px;font-size:13px;min-width:150px;background:#fff;color:var(--ink)}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;border-top:4px solid var(--brand2)}
+.kpi .l{font-size:11px;color:var(--muted);text-transform:uppercase;font-weight:600;letter-spacing:.4px}
+.kpi .v{font-size:28px;font-weight:700;margin-top:4px}
+.kpi .s{font-size:12px;color:var(--muted);margin-top:2px}
+.kpi.ok{border-top-color:var(--ok)}.kpi.bad{border-top-color:var(--bad)}.kpi.prog{border-top-color:var(--prog)}.kpi.pend{border-top-color:var(--pend)}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:16px;margin-bottom:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.card h3{margin:0 0 12px;font-size:14px;color:var(--brand)}
+.c4{grid-column:span 4}.c5{grid-column:span 5}.c6{grid-column:span 6}.c7{grid-column:span 7}.c8{grid-column:span 8}.c12{grid-column:span 12}
+@media(max-width:1000px){.c4,.c5,.c6,.c7,.c8{grid-column:span 12}}
+.chart{position:relative;height:320px}
+@media(max-width:800px){.kpis{grid-template-columns:repeat(2,1fr)}}
+.kpi .v{font-size:34px}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{text-align:left;background:#f0f3f7;color:var(--brand);font-weight:600;padding:8px;position:sticky;top:0;cursor:pointer;white-space:nowrap}
+td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:hover td{background:#fafbfc}
+.tw{max-height:520px;overflow:auto;border:1px solid var(--line);border-radius:8px}
+.pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600;white-space:nowrap}
+.p-EFECTIVO{background:#e3f5ec;color:var(--ok)}
+.p-NO{background:#fbe6e6;color:var(--bad)}
+.p-PROGRAMADO{background:#e5eefb;color:var(--prog)}
+.p-POR{background:#fdf3dc;color:#a87700}
+.tag{display:inline-block;padding:1px 6px;border-radius:4px;font-size:10.5px;background:#eef1f5;color:var(--muted);margin-left:4px}
+.tag.c{background:#efe6fb;color:#6b3fb5}
+.next{max-height:300px;overflow:auto}
+.nx{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.nx .d{min-width:54px;text-align:center;background:#f0f3f7;border-radius:8px;padding:4px;font-weight:700;color:var(--brand);font-size:12px;line-height:1.2}
+.nx .d small{display:block;font-weight:500;color:var(--muted);font-size:10px}
+.nx .t{flex:1;font-size:12.5px}
+.nx .t b{display:block}
+.nx .pill{align-self:flex-start}
+.muted{color:var(--muted)}
+.lnk{color:var(--prog);font-weight:600;text-decoration:none;white-space:nowrap}.lnk:hover{text-decoration:underline}
+.mot{color:var(--bad);font-weight:500}
+.foot{color:var(--muted);font-size:11.5px;text-align:center;padding:16px}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Planning Conquista — Diciembre 2026</h1>
+    <div class="sub" id="sub">TT Audit · BAT · Seguimiento de OTs en PDV</div>
+  </div>
+  <div class="upl">
+    <button class="btn" id="btnXls" onclick="descargarExcel()">⬇ Descargar Excel</button>
+  </div>
+</header>
+<main>
+  <div class="filters">
+    <label>Zona<select id="fZona"></select></label>
+    <label>Supervisor<select id="fSup"></select></label>
+    <label>Status<select id="fStatus"></select></label>
+    <label>Tipo de trabajo<select id="fTipo"></select></label>
+    <label>Equipo<select id="fEq"></select></label>
+    <label>Conquista<select id="fConq"></select></label>
+    <label>Buscar<input id="fQ" placeholder="Tienda, código, distrito, vendedor…"></label>
+    <button class="btn" style="background:#eef1f5" onclick="resetF()">Limpiar</button>
+  </div>
+
+  <div class="kpis" id="kpis"></div>
+  <div class="grid">
+    <div class="card c4"><h3>Status</h3><div class="chart"><canvas id="chStatus"></canvas></div></div>
+    <div class="card c4"><h3>Tipo de trabajo</h3><div class="chart"><canvas id="chTipo"></canvas></div></div>
+    <div class="card c4"><h3>Visitas por zona</h3><div class="chart"><canvas id="chZona"></canvas></div></div>
+  </div>
+  <div class="grid"><div class="card c12" style="border-left:4px solid var(--bad)">
+      <h3>Detalle — No efectivas <span class="muted" id="n_tNo" style="font-weight:400"></span></h3>
+      <div class="tw" style="max-height:420px"><table><thead><tr><th>F. Ejecución</th><th>Cód. TT</th><th>Tienda</th><th>Distrito</th><th>Zona</th><th>Supervisor</th><th>Tipo de trabajo</th><th>Detalle</th><th>Equipo</th><th>Motivo</th><th>Foto</th></tr></thead><tbody id="tNo"></tbody></table></div></div></div>
+  <div class="grid"><div class="card c12" style="border-left:4px solid var(--prog)">
+      <h3>Detalle — Programadas <span class="muted" id="n_tProg" style="font-weight:400"></span></h3>
+      <div class="tw" style="max-height:420px"><table><thead><tr><th>F. Ejecución</th><th>Cód. TT</th><th>Tienda</th><th>Distrito</th><th>Zona</th><th>Supervisor</th><th>Tipo de trabajo</th><th>Detalle</th><th>Equipo</th><th>Horario / Obs.</th></tr></thead><tbody id="tProg"></tbody></table></div></div></div>
+  <div class="grid"><div class="card c12" style="border-left:4px solid var(--ok)">
+      <h3>Detalle — Efectivas <span class="muted" id="n_tEf" style="font-weight:400"></span></h3>
+      <div class="tw" style="max-height:420px"><table><thead><tr><th>F. Ejecución</th><th>Cód. TT</th><th>Tienda</th><th>Distrito</th><th>Zona</th><th>Supervisor</th><th>Tipo de trabajo</th><th>Detalle</th><th>Equipo</th><th>Foto</th></tr></thead><tbody id="tEf"></tbody></table></div></div></div>
+  <div class="foot" id="foot"></div>
+</main>
+
+<script>
+let RAW = [{"SUPERVISOR": "JUAN MAYO", "ZONA": "SUR", "VENDEDOR": "-", "COD_JANDY": 344117, "SOLICITANTE": "ANA SOFIA BERNEDO", "COD_TT": 713827, "TIENDA": "HUARCA DE ASCAO ADA", "A_CONQ": "No", "SCOPE_CONQ": "No", "OT": "CAMBIO DE PLACA", "DETALLE": "CAMBIO DE PLACA", "EQUIPO": "SOLO", "OBS": "LLEVAR TODAS LAS PLACAS QUE TENEMOS", "STATUS": "EFECTIVO", "COMENT": null, "LINK": "https://ibb.co/MypgKGBG", "F_REP": "2026-11-06", "F_EJE": "2026-11-13", "DISTRITO": "MAGDALENA DEL MAR"}, {"SUPERVISOR": "LUIS MEDINA", "ZONA": "CASCO 1", "VENDEDOR": "RC02, FLAVIO PEREZ", "COD_JANDY": 344292, "SOLICITANTE": "VENDEDOR", "COD_TT": 716098, "TIENDA": "PINGUS HUAMAN ELVIS", "A_CONQ": "No", "SCOPE_CONQ": "No", "OT": "CAMBIO DE PLACA", "DETALLE": "CAMBIO DE PLACA", "EQUIPO": "SOLO", "OBS": "any HORA/DÍA", "STATUS": "EFECTIVO", "COMENT": null, "LINK": "https://ibb.co/ZpQz4jzq", "F_REP": "2026-11-04", "F_EJE": "2026-11-13", "DISTRITO": "LINCE"}, {"SUPERVISOR": "LUIS MEDINA", "ZONA": "CASCO 1", "VENDEDOR": "RC02, FLAVIO PEREZ", "COD_JANDY": "00137374", "SOLICITANTE": "VENDEDOR", "COD_TT": 716314, "TIENDA": "CALIXTO RIVERA SUSANA FILOMENA", "A_CONQ": "No", "SCOPE_CONQ": "No", "OT": "CAMBIO DE PLACA", "DETALLE": "CAMBIO DE PLACA", "EQUIPO": "SOLO", "OBS": "any HORA/DÍA", "STATUS": "EFECTIVO", "COMENT": null, "LINK": "https://storage.googleapis.com/ttaudit_medias/533/716314_533_bat_20261203_145856.jpg", "F_REP": "2026-11-20", "F_EJE": "2026-12-03", "DISTRITO": "SURQUILLO"}, {"SUPERVISOR": "LUIS MEDINA", "ZONA": "CASCO 1", "VENDEDOR": "RC04, LUIS SANCHEZ", "COD_JANDY": "00351742", "SOLICITANTE": "ANA SOFIA BERNEDO", "COD_TT": 716311, "TIENDA": "CLAVO PALOMARES MARIA FERNANDA", "A_CONQ": "No", "SCOPE_CONQ": "No", "OT": "CAMBIO DE PLACA", "DETALLE": "MANTENIMIENTO ELÉCTRICO + CAMBIO DE PLACA + MANTENIMIENTO DE MICA", "EQUIPO": "SQUAD", "OBS": "L-V: 2-6 PM", "STATUS": "EFECTIVO", "COMENT": null, "LINK": "https://storage.googleapis.com/ttaudit_medias/533/716311_533_bat_20261127_152416.jpg", "F_REP": "2026-11-20", "F_EJE": "2026-11-27", "DISTRITO": "MIRAFLORES"}, {"SUPERVISOR": "LUIS MEDINA", "ZONA": "CASCO 1", "VENDEDOR": "RC14, PABLO TENA", "COD_JANDY": "00234262", "SOLICITANTE": "ANA SOFIA BERNEDO", "COD_TT": 476460, "TIENDA": "PADILLA DE MARTINEZ NORMA", "A_CONQ": "No", "SCOPE_CONQ": "No", "OT": "CAMBIO DE PLACA", "DETALLE": "CAMBIO DE PLACA", "EQUIPO": "SOLO", "OBS": "LLEVAR TODAS LAS PLACAS QUE TENEMOS", "STATUS": "EFECTIVO", "COMENT": null, "LINK": "https://ibb.co/1GH0cFB5", "F_REP": "2026-11-06", "F_EJE": "2026-11-13", "DISTRITO": "JESUS MARIA"}, {"SUPERVISOR": "LUIS MENDOZA", "ZONA": "NORTE", "VENDEDOR": "XN06, ALEXIS DIAZ", "COD_JANDY": "00282497", "SOLICITANTE": "VENDEDOR", "COD_TT": 716197, "TIENDA": "ZARATE CASTILLO MARILYN", "A_CONQ": "No", "SCOPE_CONQ": "No", "OT": "CAMBIO DE PLACA", "DETALLE": "CAMBIO DE PLACA", "EQUIPO": "SOLO", "OBS": "any HORA/DÍA", "STATUS": "EFECTIVO", "COMENT": null, "LINK": "https://storage.googleapis.com/ttaudit_medias/533/716197_533_bat_20261113_134007.jpg", "F_REP": "2026-11-04", "F_EJE": "2026-11-13", "DISTRITO": "CALLAO"}, {"SUPERVISOR": "JUAN MAYO", "ZONA": "SUR", "VENDEDOR": "XS18, YOSELYN FEBRES", "COD_JANDY": "00341413", "SOLICITANTE": "VENDEDOR", "COD_TT": 711209, "TIENDA": "CRUZ MORALES GREGORIO", "A_CONQ": "No", "SCOPE_CONQ": "No", "OT": "CAMBIO DE PLACA", "DETALLE": "CAMBIO DE PLACA", "EQUIPO": "SOLO", "OBS": "any HORA/DÍA", "STATUS": "EFECTIVO", "COMENT": null, "LINK": "https://ibb.co/cc9M6p7T", "F_REP": "2026-11-09", "F_EJE": "2026-11-18", "DISTRITO": "VILLA EL SALVADOR"}, {"SUPERVISOR": "JUAN MAYO", "ZONA": "SUR", "VENDEDOR": null, "COD_JANDY": "00156765", "SOLICITANTE": "VENDEDOR", "COD_TT": 488407, "TIENDA": "NUEZ PEREZ DORIS HAYDEE DEL ROCIO", "A_CONQ": "No", "SCOPE_CONQ": "No", "OT": "CAMBIO DE PLACA", "DETALLE": "CAMBIO DE PLACA", "EQUIPO": "SOLO", "OBS": "any HORA/DÍA", "STATUS": "EFECTIVO", "COMENT": null, "LINK": "https://storage.googleapis.com/ttaudit_medias/533/488407_533_bat_20261203_103000.jpg", "F_REP": "2026-11-20", "F_EJE": "2026-12-03", "DISTRITO": "VILLA EL SALVADOR"}, {"SUPERVISOR": "JUAN MENDIZABAL", "ZONA": "SUR", "VENDEDOR": "XS12, MIGUEL OBESO", "COD_JANDY": 234400, "SOLICITANTE": "ANA SOFIA BERNEDO", "COD_TT": 715856, "TIENDA": "PILLCO HUALLPA CRISTINA", "A_CONQ": "No", "SCOPE_CONQ": "No", "OT": "INSTALACIÓN CIGARRERA", "DETALLE": "INSTALACION 1 PIXEL 3.1", "EQUIPO": "SQUAD", "OBS": "L-S 2-6PM", "STATUS": "EFECTIVO", "COMENT": null, "LINK": "https://storage.googleapis.com/ttaudit_medias/533/715856_533_bat_20261109_151910.jpg", "F_REP": "2026-09-25", "F_EJE": "2026-11-09", "DISTRITO": "VILLA MARIA DEL TRIUNFO"}, {"SUPERVISOR": "JUAN MENDIZABAL", "ZONA": "SUR", "VENDEDOR": "XS05, MATTHEWS MORENO", "COD_JANDY": "00204158", "SOLICITANTE": "ANA SOFIA BERNEDO", "COD_TT": 716200, "TIENDA": "HUAMAN VILLANO JUAN JORGE", "A_CONQ": "No", "SCOPE_CONQ": "No", "OT": "INSTALACIÓN CIGARRERA", "DETALLE": "INSTALACION 1 PIXEL 3.1", "EQUIPO": "SQUAD", "OBS": "L-S DESDE 12PM", "STATUS": "EFECTIVO", "COMENT": null, "LINK": "https://storage.googleapis.com/ttaudit_medias/533/716200_533_bat_20261112_165354.jpg", "F_REP": "2026-11-06", "F_EJE": "2026-11-12", "DISTRITO": "VILLA EL SALVADOR"}, {"SUPERVISOR": "LUIS MEDINA", "ZONA": "CASCO 1", "VENDEDOR": "RC07, LUIS JULCA", "COD_JANDY": "00344564", "SOLICITANTE": "ANA SOFIA BERNEDO", "COD_TT": 716139, "TIENDA": "SALINAS GALLARDO DENNYS OMAR", "A_CONQ": "No", "SCOPE_CONQ": "No", "OT": "INSTALACIÓN CIGARRERA", "DETALLE": "INSTALACION 1 PIXEL 3.1", "EQUIPO": "SQUAD", "OBS": "L-S 2PM", "STATUS": "EFECTIVO", "COMENT": null, "LINK": "https://storage.googleapis.com/ttaudit_medias/533/716139_533_bat_20261109_193113.jpg", "F_REP": "2026-10-15", "F_EJE": "2026-11-09", "DISTRITO": "SAN LUIS"}, {"SUPERVISOR": "JUAN MAYO", "ZONA": "SUR", "VENDEDOR": "RV GIANCARLOS", "COD_JANDY": "00361134", "SOLICITANTE": "ANA SOFIA BERNEDO", "COD_TT": 715857, "TIENDA": "SUAREZ SUAREZ ALAN PAUL", "A_CONQ": "No", "SCOPE_CONQ": "No", "OT": "INSTALACIÓN CIGARRERA", "DETALLE": "INSTALACION 1 PIXEL 3.1", "EQUIPO": "SQUAD", "OBS": "M-S 10-2PM", "STATUS": "EFECTIVO", "COMENT": null, "LINK": "https://storage.googleapis.com/ttaudit_medias/533/715857_533_bat_20261112_122340.jpg", "F_REP": "2026-10-05", "F_EJE": "2026-11-12", "DISTRITO": "CHILCA"}, {"SUPERVISOR": "LUIS MEDINA", "ZONA": "CASCO 1", "VENDEDOR": "RC12, MIGUEL JARA", "COD_JANDY": "00391662", "SOLICITANTE": "ANA SOFIA BERNEDO", "COD_TT": 716157, "TIENDA": "Diaz collao jean carlos", "A_CONQ": "No", "SCOPE_CONQ": "No", "OT": "INSTALACIÓN CIGARRERA", "DETALLE": "INSTALAR 1 CIGARRERA PIXEL 3.1 + 1 D. MODULAR", "EQUIPO": "SQUAD", "OBS": "M-V 8-8PM", "STATUS": "EFECTIVO", "COMENT": null, "LINK": "https://storage.googleapis.com/ttaudit_medias/533/716157_533_bat_20261105_131357.jpg", "F_REP": "2026-11-04", "F_EJE": "2026-11-05", "DISTRITO": "BARRANCO"}, {"SUPERVISOR": "LUIS MEDINA", "ZONA": "CASCO 1", "VENDEDOR": "RC05, MARIO LUCERO", "COD_JANDY": "00315166", "SOLICITANTE": "ANA SOFIA BERNEDO", "COD_TT": 716199, "TIENDA": "SOTELO MATOS NELLY GABRIELA", "A_CONQ": "No", "SCOPE_CONQ": "No", "OT": "INSTALACIÓN DISPENSER", "DETALLE": "INSTALACIÓN DE DISPENSER", "EQUIPO": "SOLO", "OBS": "any HORA/DÍA", "STATUS": "EFECTIVO", "COMENT": null, "LINK": "https://storage.googleapis.com/ttaudit_medias/533/716199_533_bat_20261113_125502.jpg", "F_REP": "2026-11-06", "F_EJE": "2026-11-13", "DISTRITO": "SANTIAGO DE SURCO"}, {"SUPERVISOR": "LUIS MEDINA", "ZONA": "CASCO 1", "VENDEDOR": "RC09, LARRY CAMPOS", "COD_JANDY": "00312664", "SOLICITANTE": "ANA SOFIA BERNEDO", "COD_TT": 627138, "TIENDA": "EGOAVIL POVIS DANIEL RICHARD", "A_CONQ": "No", "SCOPE_CONQ": "No", "OT": "INSTALACIÓN DISPENSER", "DETALLE": "INSTALAR D. MODULAR", "EQUIPO": "SOLO", "OBS": "any HORA/DÍA", "STATUS": "EFECTIVO", "COMENT": null, "LINK": "https://ibb.co/VrcSbNM", "F_REP": "2026-11-04", "F_EJE": "2026-11-06", "DISTRITO": "LA VICTORIA"}, {"SUPERVISOR": "JUAN MAYO", "ZONA": "SUR", "VENDEDOR": "-", "COD_JANDY": "00395201", "SOLICITANTE": "ANA SOFIA BERNEDO", "COD_TT": 716156, "TIENDA": "DM DIA MARKET TAMBIEN DELIVERY EIRL", "A_CONQ": "No", "SCOPE_CONQ": "No", "OT": "INSTALACIÓN DISPENSER", "DETALLE": "INSTALAR 1 MODULAR NEGRO", "EQUIPO": "SOLO", "OBS": "any HORA/DÍA", "STATUS": "EFECTIVO", "COMENT": null, "LINK": "https://ibb.co/GvPyy8jh", "F_REP": "2026-11-04", "F_EJE": "2026-11-06", "DISTRITO": "JESUS MARIA"}, {"SUPERVISOR": "LUIS MEDINA", "ZONA": "CASCO 1", "VENDEDOR": "RC03, JONATHAN GOMEZ", "COD_JANDY": "00325727", "SOLICITANTE": "ANA SOFIA BERNEDO", "COD_TT": 716158, "TIENDA": "DIAS VIGIL CELIDA", "A_CONQ": "No", "SCOPE_CONQ": "No", "OT": "INSTALACIÓN DISPENSER", "DETALLE": "INSTALAR 1 MODULAR NEGRO", "EQUIPO": "SOLO", "OBS": "any HORA/DÍA", "STATUS": "EFECTIVO", "COMENT": null, "LINK": "https://ibb.co/rfK59yMh", "F_REP": "2026-11-04", "F_EJE": "2026-11-06", "DISTRITO": "LINCE"}, {"SUPERVISOR": "LUIS MEDINA", "ZONA": "CASCO 1", "VENDEDOR": "RC03, JONATHAN GOMEZ", "COD_JANDY": "00325727", "SOLICITANTE": "ANA SOFIA BERNEDO", "COD_TT": 716158, "TIENDA": "DIAS VIGIL CELIDA", "A_CONQ": "No", "SCOPE_CONQ": "No", "OT": "INSTALACIÓN DISPENSER", "DETALLE": "INSTALAR 1 MODULAR NEGRO", "EQUIPO": "SOLO", "OBS": "any HORA/DÍA", "STATUS": "EFECTIVO", "COMENT": null, "LINK": "https://ibb.co/rfK59yMh", "F_REP": "2026-11-04", "F_EJE": "2026-11-13", "DISTRITO": "LINCE"}, {"SUPERVISOR": "LUIS MEDINA", "ZONA": "CASCO 1", "VENDEDOR": "RC03, JONATHAN GOMEZ", "COD_JANDY": "00295317", "SOLICITANTE": "ANA SOFIA BERNEDO", "COD_TT": 716159, "TIENDA": "ACUNA HERNANDEZ JUAN CARLOS", "A_CONQ": "No", "SCOPE_CONQ": "No", "OT": "INSTALACIÓN DISPENSER", "DETALLE": "INSTALAR 1 MODULAR NEGRO", "EQUIPO": "SOLO", "OBS": "any HORA/DÍA", "STATUS": "EFECTIVO", "COMENT": null, "LINK": "https://ibb.co/vC6BMcFc", "F_REP": "2026-11-04", "F_EJE": "2026-11-06", "DISTRITO": "MIRAFLORES"}, {"SUPERVISOR": "LUIS MEDINA", "ZONA": "CASCO 1", "VENDEDOR": "RC03, JONATHAN GOMEZ", "COD_JANDY": "00295317", "SOLICITANTE": "ANA SOFIA BERNEDO", "COD_TT": 716159, "TIENDA": "ACUNA HERNANDEZ JUAN CARLOS", "A_CONQ": "No", "SCOPE_CONQ": "No", "OT": "INSTALACIÓN DISPENSER", "DETALLE": "INSTALAR 1 MODULAR NEGRO", "EQUIPO": "SOLO", "OBS": "any HORA/DÍA", "STATUS": "EFECTIVO", "COMENT": null, "LINK": "https://ibb.co/vC6BMcFc", "F_REP": "2026-11-04", "F_EJE": "2026-11-13", "DISTRITO": "MIRAFLORES"}, {"SUPERVISOR": "JUAN MAYO", "ZONA": "SUR", "VENDEDOR": null, "COD_JANDY": null, "SOLICITANTE": "VENDEDOR", "COD_TT": 716307, "TIENDA": "FLORIAN LICAS CARLOS VLADIMIR", "A_CONQ": "No", "SCOPE_CONQ": "No", "OT": "MANTENIMIENTO DE CIGARRERA", "DETALLE": "MANTENIMIENTO DE CIGARRERA", "EQUIPO": "SQUAD", "OBS": "any HORA/DÍA", "STATUS": "EFECTIVO", "COMENT": null, "LINK": "https://storage.googleapis.com/ttaudit_medias/533/716307_533_bat_20261128_055025.jpg", "F_REP": "2026-11-18", "F_EJE": "2026-11-27", "DISTRITO": "LURIN"}, {"SUPERVISOR": "LUIS MEDINA", "ZONA": "CASCO 1", "VENDEDOR": "RC01, YAMILYS BROWN", "COD_JANDY": "00138278", "SOLICITANTE": "VENDEDOR", "COD_TT": 716306, "TIENDA": "PAUCAR ANCHIRAICO ELINDA ELECTA", "A_CONQ": "No", "SCOPE_CONQ": "No", "OT": "RETIRO DE ACTIVO", "DETALLE": "RETIRO DE CIGARRERA", "EQUIPO": "SQUAD", "OBS": "any HORA/DÍA", "STATUS": "EFECTIVO", "COMENT": null, "LINK": "https://storage.googleapis.com/ttaudit_medias/533/716306_533_bat_20261123_164438.jpg", "F_REP": "2026-11-18", "F_EJE": "2026-11-23", "DISTRITO": "LA VICTORIA"}, {"SUPERVISOR": "LUIS MEDINA", "ZONA": "CASCO 1", "VENDEDOR": "RC02, FLAVIO PEREZ", "COD_JANDY": "00135860", "SOLICITANTE": "ANA SOFIA BERNEDO", "COD_TT": 439092, "TIENDA": "TAY LAM S.R.LTDA", "A_CONQ": "Sí", "SCOPE_CONQ": "Sí", "OT": "RETIRO DE ACTIVO", "DETALLE": "RETIRO DE CIGARRERA PIXEL 3.1 (LUNES 23.11 CUALQUIER HORARIO)", "EQUIPO": "SQUAD", "OBS": "any HORA/DÍA", "STATUS": "EFECTIVO", "COMENT": null, "LINK": "https://storage.googleapis.com/ttaudit_medias/533/439092_533_bat_20261123_105253.jpg", "F_REP": "2026-11-17", "F_EJE": "2026-11-23", "DISTRITO": "MIRAFLORES"}, {"SUPERVISOR": "LUIS MENDOZA", "ZONA": "NORTE", "VENDEDOR": "XN02, DAYANA QUISPE", "COD_JANDY": "00357459", "SOLICITANTE": "VENDEDOR", "COD_TT": 716207, "TIENDA": "NEXCORP FJ SAC", "A_CONQ": "No", "SCOPE_CONQ": "No", "OT": "RETIRO DE ACTIVO", "DETALLE": "RETIRO DE CIGARRERA + ACTIVOS BAT", "EQUIPO": "SQUAD", "OBS": "any HORA/DÍA", "STATUS": "EFECTIVO", "COMENT": null, "LINK": "https://storage.googleapis.com/ttaudit_medias/533/716207_533_bat_20261118_144902.jpg", "F_REP": "2026-11-09", "F_EJE": "2026-11-18", "DISTRITO": "SAN MIGUEL"}, {"SUPERVISOR": "LUIS MENDOZA", "ZONA": "NORTE", "VENDEDOR": "XN03, LUIS COLLAZOS", "COD_JANDY": "00199931", "SOLICITANTE": "VENDEDOR", "COD_TT": 426428, "TIENDA": "BORJA CASHPA ABRAHAM", "A_CONQ": "No", "SCOPE_CONQ": "No", "OT": "RETIRO DE ACTIVO", "DETALLE": "RETIRO DE CIGARRERA", "EQUIPO": "SQUAD", "OBS": "any HORA/DÍA", "STATUS": "EFECTIVO", "COMENT": null, "LINK": "https://storage.googleapis.com/ttaudit_medias/533/426428_533_bat_20261203_173113.jpg", "F_REP": "2026-11-20", "F_EJE": "2026-12-03", "DISTRITO": "CALLAO"}, {"SUPERVISOR": "LUIS MENDOZA", "ZONA": "NORTE", "VENDEDOR": "XN05, DIEGO SANCHEZ", "COD_JANDY": "00137212", "SOLICITANTE": "VENDEDOR", "COD_TT": 394061, "TIENDA": "GASPAR COSTILLA SONIA", "A_CONQ": "No", "SCOPE_CONQ": "No", "OT": "RETIRO DE ACTIVO", "DETALLE": "RETIRO DE CIGARRERA + ACTIVOS BAT", "EQUIPO": "SQUAD", "OBS": "any HORA/DÍA", "STATUS": "EFECTIVO", "COMENT": null, "LINK": "https://storage.googleapis.com/ttaudit_medias/533/394061_533_bat_20261118_165015.jpg", "F_REP": "2026-11-06", "F_EJE": "2026-11-18", "DISTRITO": "LA PERLA"}, {"SUPERVISOR": "LUIS MENDOZA", "ZONA": "NORTE", "VENDEDOR": "XN07, CARLOS GONZALES", "COD_JANDY": "00200202", "SOLICITANTE": "VENDEDOR", "COD_TT": 395918, "TIENDA": "COTAQUISPE DALLORZO AGUSTIN", "A_CONQ": "-", "SCOPE_CONQ": "-", "OT": "RETIRO DE ACTIVO", "DETALLE": "RETIRO DE CIGARRERA", "EQUIPO": "SQUAD", "OBS": "any HORA/DÍA", "STATUS": "EFECTIVO", "COMENT": null, "LINK": "https://ibb.co/G3rk8jmX", "F_REP": "2026-10-20", "F_EJE": "2026-11-27", "DISTRITO": "SAN MIGUEL"}, {"SUPERVISOR": "LUIS MEDINA", "ZONA": "CASCO 1", "VENDEDOR": "RC05, MARIO LUCERO", "COD_JANDY": "00331330", "SOLICITANTE": "VENDEDOR", "COD_TT": 715997, "TIENDA": "INVERSIONES CADY E. I. R. L", "A_CONQ": "No", "SCOPE_CONQ": "No", "OT": "CAMBIO DE PLACA", "DETALLE": "CAMBIO DE PLACA", "EQUIPO": "SOLO", "OBS": "any HORA/DÍA", "STATUS": "NO EFECTIVO", "COMENT": "LOCAL CERRADO", "LINK": "https://storage.googleapis.com/ttaudit_medias/533/715997_533_bat_20261203_172951.jpg", "F_REP": "2026-11-20", "F_EJE": "2026-12-03", "DISTRITO": "LINCE"}, {"SUPERVISOR": "LUIS MENDOZA", "ZONA": "NORTE", "VENDEDOR": "XN02, DAYANA QUISPE", "COD_JANDY": "00216970", "SOLICITANTE": "VENDEDOR", "COD_TT": 406541, "TIENDA": "JIMENEZ BECERRA JIMMY LEE", "A_CONQ": "No", "SCOPE_CONQ": "No", "OT": "CAMBIO DE PLACA", "DETALLE": "CAMBIO DE PLACA", "EQUIPO": "SOLO", "OBS": "any HORA/DÍA", "STATUS": "NO EFECTIVO", "COMENT": "CLIENTE NO CUENTA CON ACTIVO BAT", "LINK": "https://storage.googleapis.com/ttaudit_medias/533/406541_533_bat_20261123_114522.jpg", "F_REP": "2026-11-17", "F_EJE": "2026-11-23", "DISTRITO": "PUEBLO LIBRE"}, {"SUPERVISOR": "LUIS MENDOZA", "ZONA": "NORTE", "VENDEDOR": "XN03, LUIS COLLAZOS", "COD_JANDY": "00139573", "SOLICITANTE": "VENDEDOR", "COD_TT": 488526, "TIENDA": "SILVA TARRILLO EDITA ROSANA", "A_CONQ": "No", "SCOPE_CONQ": "No", "OT": "CAMBIO DE PLACA", "DETALLE": "CAMBIO DE PLACA", "EQUIPO": "SOLO", "OBS": "any HORA/DÍA", "STATUS": "NO EFECTIVO", "COMENT": "NO SE ENCONTRÓ PUNTO", "LINK": "-", "F_REP": "2026-11-05", "F_EJE": "2026-11-17", "DISTRITO": "SAN MARTIN DE PORRES"}, {"SUPERVISOR": "JUAN MAYO", "ZONA": "SUR", "VENDEDOR": null, "COD_JANDY": null, "SOLICITANTE": "VENDEDOR", "COD_TT": 683314, "TIENDA": "SOLIS REYNA ARTHUR", "A_CONQ": "No", "SCOPE_CONQ": "No", "OT": "CAMBIO DE PLACA", "DETALLE": "CAMBIO DE PLACA", "EQUIPO": "SOLO", "OBS": "any HORA/DÍA", "STATUS": "NO EFECTIVO", "COMENT": "LOCAL CERRADO", "LINK": "https://ibb.co/m5zJyrcS", "F_REP": "2026-11-11", "F_EJE": "2026-11-17", "DISTRITO": "LINCE"}, {"SUPERVISOR": "LUIS MEDINA", "ZONA": "CASCO 1", "VENDEDOR": "RC07, LUIS JULCA", "COD_JANDY": "00136613", "SOLICITANTE": "VENDEDOR", "COD_TT": 712906, "TIENDA": "VELIZ OSORIO DE BARZOLA EUSEBIA", "A_CONQ": "No", "SCOPE_CONQ": "No", "OT": "INSTALACIÓN CIGARRERA", "DETALLE": "INSTALACION 1 PIXEL 3.1", "EQUIPO": "SQUAD", "OBS": "any HORA/DÍA", "STATUS": "NO EFECTIVO", "COMENT": "REPROGRAMAR- CAMBIO DE PLACA", "LINK": "https://storage.googleapis.com/ttaudit_medias/533/712906_533_bat_20261123_100746.jpg", "F_REP": "2026-11-13", "F_EJE": "2026-11-23", "DISTRITO": "MIRAFLORES"}, {"SUPERVISOR": "LUIS MEDINA", "ZONA": "CASCO 1", "VENDEDOR": "RC04, LUIS SANCHEZ", "COD_JANDY": "00119082", "SOLICITANTE": "ANA SOFIA BERNEDO", "COD_TT": 716182, "TIENDA": "EVANGELISTA CASTRO AYDEE MARITZA", "A_CONQ": "No", "SCOPE_CONQ": "No", "OT": "INSTALACIÓN CIGARRERA", "DETALLE": "INSTALACION 1 PIXEL 3.1", "EQUIPO": "SQUAD", "OBS": "L-S 9-6PM", "STATUS": "NO EFECTIVO", "COMENT": "LOCAL CERRADO", "LINK": "https://storage.googleapis.com/ttaudit_medias/533/716182_533_bat_20261106_231710.jpg", "F_REP": "2026-11-04", "F_EJE": "2026-11-06", "DISTRITO": "LA VICTORIA"}, {"SUPERVISOR": "LUIS MEDINA", "ZONA": "CASCO 1", "VENDEDOR": "RC04, LUIS SANCHEZ", "COD_JANDY": "00299626", "SOLICITANTE": "ANA SOFIA BERNEDO", "COD_TT": 716183, "TIENDA": "MENDOZA RIOS FREDY", "A_CONQ": "No", "SCOPE_CONQ": "No", "OT": "INSTALACIÓN CIGARRERA", "DETALLE": "INSTALACION 1 PIXEL 3.1", "EQUIPO": "SQUAD", "OBS": "L-S 9-6PM", "STATUS": "NO EFECTIVO", "COMENT": "STAFF NO PERMITIÓ REALIZAR LA OT", "LINK": "https://storage.googleapis.com/ttaudit_medias/533/716183_533_bat_20261105_160524.jpg", "F_REP": "2026-11-04", "F_EJE": "2026-11-05", "DISTRITO": "BARRANCO"}, {"SUPERVISOR": "LUIS MENDOZA", "ZONA": "NORTE", "VENDEDOR": "XN08, HENRY ARANA", "COD_JANDY": 191154, "SOLICITANTE": "RENZO ORTEGA", "COD_TT": 682256, "TIENDA": "GOMEZ SANTACRUZ SANTA", "A_CONQ": "No", "SCOPE_CONQ": "No", "OT": "INSTALACIÓN CIGARRERA", "DETALLE": "INSTALAR 1 CIGARRERA PIXEL 3.2", "EQUIPO": "SQUAD", "OBS": "L-V 11-5PM", "STATUS": "NO EFECTIVO", "COMENT": "STAFF NO PERMITIÓ REALIZAR LA OT", "LINK": "https://storage.googleapis.com/ttaudit_medias/533/682256_533_bat_20261106_231758.jpg", "F_REP": "2026-11-04", "F_EJE": "2026-11-06", "DISTRITO": "LIMA"}, {"SUPERVISOR": "LUIS MEDINA", "ZONA": "CASCO 1", "VENDEDOR": "RC14, PABLO TENA", "COD_JANDY": "00331202", "SOLICITANTE": "ANA SOFIA BERNEDO", "COD_TT": 716155, "TIENDA": "CORPORACION DANIELITO S. A. C", "A_CONQ": "Sí", "SCOPE_CONQ": "Sí", "OT": "INSTALACIÓN CIGARRERA", "DETALLE": "INSTALAR 2 CIG PIXEL 3.2 + 1 D. MODULAR", "EQUIPO": "SQUAD", "OBS": "any HORA/DÍA", "STATUS": "NO EFECTIVO", "COMENT": "REPROGRAMAR (PORQUE CLIENTE ESTA RECIBIENDO MERCADERÍA: M O J: 1PM - 5PM)- LLEVAR ESCALERA", "LINK": "https://storage.googleapis.com/ttaudit_medias/533/716155_533_bat_20261123_135436.jpg", "F_REP": "2026-11-18", "F_EJE": "2026-11-23", "DISTRITO": "LA VICTORIA"}, {"SUPERVISOR": "LUIS MEDINA", "ZONA": "CASCO 1", "VENDEDOR": "RC14, PABLO TENA", "COD_JANDY": "00331202", "SOLICITANTE": "ANA SOFIA BERNEDO", "COD_TT": 716155, "TIENDA": "CORPORACION DANIELITO S. A. C", "A_CONQ": "Sí", "SCOPE_CONQ": "Sí", "OT": "INSTALACIÓN CIGARRERA", "DETALLE": "INSTALAR 2 CIG PIXEL 3.2 + 1 D. MODULAR", "EQUIPO": "SQUAD", "OBS": "J: 1- 5 PM", "STATUS": "NO EFECTIVO", "COMENT": "REPROGRAMAR (PORQUE CLIENTE ESTA RECIBIENDO MERCADERÍA: M O J: 1PM - 5PM)- LLEVAR ESCALERA", "LINK": "https://storage.googleapis.com/ttaudit_medias/533/716155_533_bat_20261123_135436.jpg", "F_REP": "2026-11-18", "F_EJE": "2026-12-03", "DISTRITO": "LA VICTORIA"}, {"SUPERVISOR": "JUAN MAYO", "ZONA": "SUR", "VENDEDOR": "XN10, SAUL VILLEGAS", "COD_JANDY": "00394356", "SOLICITANTE": "RENZO ORTEGA", "COD_TT": 716150, "TIENDA": "CAMPOS NAVARRO MARCO ANTONIO", "A_CONQ": "No", "SCOPE_CONQ": "No", "OT": "INSTALACIÓN DISPENSER", "DETALLE": "INSTALAR D. MODULAR", "EQUIPO": "SOLO", "OBS": "L-V 1-5PM", "STATUS": "NO EFECTIVO", "COMENT": "LOCAL CERRADO", "LINK": "https://ibb.co/NdD2fphb", "F_REP": "2026-10-10", "F_EJE": "2026-11-17", "DISTRITO": "CALLAO"}, {"SUPERVISOR": "LUIS MENDOZA", "ZONA": "NORTE", "VENDEDOR": "XN02, DAYANA QUISPE", "COD_JANDY": "00246361", "SOLICITANTE": "VENDEDOR", "COD_TT": 636936, "TIENDA": "RENGIFO SANCHEZ PAOLA YOUVICSA", "A_CONQ": "No", "SCOPE_CONQ": "No", "OT": "MANTENIMIENTO DE CIGARRERA", "DETALLE": "MANTENIMIENTO ELÉCTRICO", "EQUIPO": "SQUAD", "OBS": "any HORA/DÍA", "STATUS": "NO EFECTIVO", "COMENT": "LOCAL CERRADO", "LINK": "https://storage.googleapis.com/ttaudit_medias/533/636936_533_bat_20261113_143912.jpg", "F_REP": "2026-11-04", "F_EJE": "2026-11-13", "DISTRITO": "CALLAO"}, {"SUPERVISOR": "FELIPE PINEDO", "ZONA": "NORTE", "VENDEDOR": "XN13, OSCAR VERGARA", "COD_JANDY": "00188877", "SOLICITANTE": "VENDEDOR", "COD_TT": 682396, "TIENDA": "JARA TORIBIO DALILA RAQUEL", "A_CONQ": "No", "SCOPE_CONQ": "No", "OT": "MANTENIMIENTO DE CIGARRERA", "DETALLE": "MANTENIMIENTO DE CIGARRERA", "EQUIPO": "SQUAD", "OBS": "any HORA/DÍA", "STATUS": "NO EFECTIVO", "COMENT": "CIGARRERA SE ENCUENTRA DESENCHUFADA POR POSICIÓN", "LINK": "https://storage.googleapis.com/ttaudit_medias/533/682396_533_bat_20261203_111618.jpg", "F_REP": "2026-11-20", "F_EJE": "2026-12-03", "DISTRITO": "LOS OLIVOS"}, {"SUPERVISOR": "LUIS MENDOZA", "ZONA": "NORTE", "VENDEDOR": "XN03, LUIS COLLAZOS", "COD_JANDY": "00360211", "SOLICITANTE": "VENDEDOR", "COD_TT": 710815, "TIENDA": "RAMOS VELASQUEZ ELIDA FRANCISCA", "A_CONQ": "No", "SCOPE_CONQ": "No", "OT": "CAMBIO DE PLACA", "DETALLE": "CAMBIO DE PLACA", "EQUIPO": "SOLO", "OBS": "any HORA/DÍA", "STATUS": "PROGRAMADO", "COMENT": null, "LINK": null, "F_REP": "2026-11-27", "F_EJE": "2026-12-10", "DISTRITO": "BREÑA"}, {"SUPERVISOR": "FELIPE PINEDO", "ZONA": "NORTE", "VENDEDOR": "XN15, SHEYLA REVELO", "COD_JANDY": "00212798", "SOLICITANTE": "VENDEDOR", "COD_TT": 716329, "TIENDA": "TANTAVILCA CONDOR CRISTIAN LUIS", "A_CONQ": "No", "SCOPE_CONQ": "No", "OT": "CAMBIO DE PLACA", "DETALLE": "CAMBIO DE PLACA", "EQUIPO": "SOLO", "OBS": "any HORA/DÍA", "STATUS": "PROGRAMADO", "COMENT": null, "LINK": null, "F_REP": "2026-11-30", "F_EJE": "2026-12-10", "DISTRITO": "INDEPENDENCIA"}, {"SUPERVISOR": "ANGEL MONTOYA", "ZONA": "ESTE", "VENDEDOR": "XE07, CARLOS QUINTANILLA", "COD_JANDY": "00206678", "SOLICITANTE": "RENZO ORTEGA", "COD_TT": 716315, "TIENDA": "ROJAS ROLDAN RAUL", "A_CONQ": "Sí", "SCOPE_CONQ": "Sí", "OT": "INSTALACIÓN CIGARRERA", "DETALLE": "INSTALACION 1 PIXEL 3.1", "EQUIPO": "SQUAD", "OBS": "any HORA/DÍA", "STATUS": "PROGRAMADO", "COMENT": null, "LINK": null, "F_REP": "2026-11-20", "F_EJE": "2026-12-10", "DISTRITO": "ATE"}, {"SUPERVISOR": "LUIS MEDINA", "ZONA": "CASCO 1", "VENDEDOR": "RC04, LUIS SANCHEZ", "COD_JANDY": "00356369", "SOLICITANTE": "ANA SOFIA BERNEDO", "COD_TT": 716328, "TIENDA": "CAMPO GRANDE PERU EMPRESA INDIVIDUAL DE RESPONSABILIDAD LIMITADA", "A_CONQ": "No", "SCOPE_CONQ": "No", "OT": "INSTALACIÓN CIGARRERA", "DETALLE": "INSTALACION 1 PIXEL 3.1", "EQUIPO": "SQUAD", "OBS": "L-S:desde el medio día", "STATUS": "PROGRAMADO", "COMENT": null, "LINK": null, "F_REP": "2026-11-30", "F_EJE": "2026-12-07", "DISTRITO": "LA VICTORIA"}, {"SUPERVISOR": "LUIS MEDINA", "ZONA": "CASCO 1", "VENDEDOR": "RC07, LUIS JULCA", "COD_JANDY": "00139281", "SOLICITANTE": "ANA SOFIA BERNEDO", "COD_TT": 713437, "TIENDA": "ROLDAN POLO WALTER MANUEL", "A_CONQ": "No", "SCOPE_CONQ": "No", "OT": "INSTALACIÓN CIGARRERA", "DETALLE": "INSTALACION 1 PIXEL 3.1", "EQUIPO": "SQUAD", "OBS": "L-S:desde 8am", "STATUS": "PROGRAMADO", "COMENT": null, "LINK": null, "F_REP": "2026-11-30", "F_EJE": "2026-12-07", "DISTRITO": "SAN LUIS"}, {"SUPERVISOR": "-", "ZONA": "-", "VENDEDOR": "RV, LUIS JULCA", "COD_JANDY": "00208926", "SOLICITANTE": "ANA SOFIA BERNEDO", "COD_TT": 406240, "TIENDA": "GILT NUEZ NERINA", "A_CONQ": "No", "SCOPE_CONQ": "No", "OT": "INSTALACIÓN CIGARRERA", "DETALLE": "INSTALACION 1 PIXEL 3.1", "EQUIPO": "SQUAD", "OBS": "L-S:desde 8am", "STATUS": "PROGRAMADO", "COMENT": null, "LINK": null, "F_REP": "2026-11-30", "F_EJE": "2026-12-07", "DISTRITO": "SURQUILLO"}, {"SUPERVISOR": "-", "ZONA": "-", "VENDEDOR": "-", "COD_JANDY": "00185815", "SOLICITANTE": "VENDEDOR", "COD_TT": 395446, "TIENDA": "AL AL ASOCIADOS SAC", "A_CONQ": "No", "SCOPE_CONQ": "No", "OT": "MANTENIMIENTO DE CIGARRERA", "DETALLE": "MANTENIMIENTO DE CIGARRERA", "EQUIPO": "SQUAD", "OBS": "any HORA/DÍA", "STATUS": "PROGRAMADO", "COMENT": null, "LINK": null, "F_REP": "2026-12-01", "F_EJE": "2026-12-07", "DISTRITO": "SAN MIGUEL"}, {"SUPERVISOR": "-", "ZONA": "-", "VENDEDOR": "-", "COD_JANDY": 143785, "SOLICITANTE": "VICTOR CALAGUA", "COD_TT": 394746, "TIENDA": "HP MARKETS PERUANO SAC", "A_CONQ": "No", "SCOPE_CONQ": "No", "OT": "MANTENIMIENTO DE CIGARRERA", "DETALLE": "MANTENIMIENTO DE CIGARRERA", "EQUIPO": "SQUAD", "OBS": "any HORA/DÍA", "STATUS": "PROGRAMADO", "COMENT": null, "LINK": null, "F_REP": "2026-12-03", "F_EJE": "2026-12-10", "DISTRITO": "PUNTA HERMOSA"}, {"SUPERVISOR": "LUIS MENDOZA", "ZONA": "NORTE", "VENDEDOR": "XN01, DIONICIO DONEZ", "COD_JANDY": "00141565", "SOLICITANTE": "VENDEDOR", "COD_TT": 425840, "TIENDA": "ARROYO COCHACHI GUISELA MAGDALENA", "A_CONQ": "No", "SCOPE_CONQ": "No", "OT": "MANTENIMIENTO DE CIGARRERA", "DETALLE": "MANTENIMIENTO DE CIGARRERA", "EQUIPO": "SQUAD", "OBS": "any HORA/DÍA", "STATUS": "PROGRAMADO", "COMENT": null, "LINK": null, "F_REP": "2026-11-27", "F_EJE": "2026-12-07", "DISTRITO": "LIMA"}, {"SUPERVISOR": "LUIS MENDOZA", "ZONA": "NORTE", "VENDEDOR": "XN03, LUIS COLLAZOS", "COD_JANDY": "00197116", "SOLICITANTE": "VENDEDOR", "COD_TT": 710814, "TIENDA": "CAMPOS CASO YAHAIRA FIORELLA", "A_CONQ": "No", "SCOPE_CONQ": "No", "OT": "MANTENIMIENTO DE CIGARRERA", "DETALLE": "MANTENIMIENTO DE CIGARRERA", "EQUIPO": "SQUAD", "OBS": "any HORA/DÍA", "STATUS": "PROGRAMADO", "COMENT": null, "LINK": null, "F_REP": "2026-12-01", "F_EJE": "2026-12-07", "DISTRITO": "BREÑA"}, {"SUPERVISOR": "LUIS MEDINA", "ZONA": "CASCO 1", "VENDEDOR": "RC01, YAMILYS BROWN", "COD_JANDY": "00138512", "SOLICITANTE": "VENDEDOR", "COD_TT": 489474, "TIENDA": "PIZARRO BARRIENTOS WALTER", "A_CONQ": "No", "SCOPE_CONQ": "No", "OT": "RETIRO DE ACTIVO", "DETALLE": "RETIRO DE CIGARRERA", "EQUIPO": "SQUAD", "OBS": "any HORA/DÍA", "STATUS": "PROGRAMADO", "COMENT": null, "LINK": null, "F_REP": "2026-12-03", "F_EJE": "2026-12-07", "DISTRITO": "MIRAFLORES"}, {"SUPERVISOR": "LUIS MEDINA", "ZONA": "CASCO 1", "VENDEDOR": "RC02, FLAVIO PEREZ", "COD_JANDY": "00139663", "SOLICITANTE": "ANA SOFIA BERNEDO", "COD_TT": 714438, "TIENDA": "BORJA TRUJILLO EVA JULIANA", "A_CONQ": "Sí", "SCOPE_CONQ": "Sí", "OT": "REUBICACIÓN", "DETALLE": "REUBICACIÓN", "EQUIPO": "SQUAD", "OBS": "any HORA/DÍA", "STATUS": "PROGRAMADO", "COMENT": null, "LINK": null, "F_REP": "2026-12-02", "F_EJE": "2026-12-07", "DISTRITO": "LINCE"}, {"SUPERVISOR": "JUAN MAYO", "ZONA": "SUR", "VENDEDOR": "XS17, MARIUSA ORACO", "COD_JANDY": "00359464", "SOLICITANTE": "RENZO ORTEGA", "COD_TT": 716313, "TIENDA": "CORPORACION TAYPERU SAC", "A_CONQ": "No", "SCOPE_CONQ": "No", "OT": "INSTALACIÓN CIGARRERA", "DETALLE": "INSTALACION 1 PIXEL 3.1", "EQUIPO": "SQUAD", "OBS": "L-V: 12-5 PM", "STATUS": "PROGRAMADO", "COMENT": null, "LINK": null, "F_REP": "2026-11-20", "F_EJE": "2026-12-04", "DISTRITO": "VILLA MARIA DEL TRIUNFO"}, {"SUPERVISOR": "LUIS MEDINA", "ZONA": "CASCO 1", "VENDEDOR": "RC07, LUIS JULCA", "COD_JANDY": "00136613", "SOLICITANTE": "VENDEDOR", "COD_TT": 712906, "TIENDA": "VELIZ OSORIO DE BARZOLA EUSEBIA", "A_CONQ": "No", "SCOPE_CONQ": "No", "OT": "RETIRO DE ACTIVO", "DETALLE": "RETIRO DE CIGARRERA", "EQUIPO": "SQUAD", "OBS": "any HORA/DÍA", "STATUS": "PROGRAMADO", "COMENT": null, "LINK": null, "F_REP": "2026-11-13", "F_EJE": "2026-12-04", "DISTRITO": "MIRAFLORES"}];
+const SC = {"EFECTIVO":"#1e9e6a","NO EFECTIVO":"#d64545","PROGRAMADO":"#2f6fd6","POR PROGRAMAR":"#e0a116"};
+const SORDER = ["EFECTIVO","NO EFECTIVO","PROGRAMADO","POR PROGRAMAR"];
+const TCOL = {"Instalación":"#1f4e79","Cambio de placa":"#6b3fb5","Retiro":"#c2571a","Mantenimiento":"#1e8a9e","Reubicación":"#7a8699","Otro":"#b0b7c3"};
+const MES = ["ene","feb","mar","abr","may","jun","jul","ago","set","oct","nov","dic"];
+let charts = {}, sortK = "F_EJE", sortD = 1;
+
+function clean(v){ if(v==null) return ""; return String(v).replace(/\s+/g," ").trim(); }
+function tipo(ot,det){
+  const s=(clean(ot)+" | "+clean(det)).toUpperCase(), o=clean(ot).toUpperCase();
+  if(o.includes("RETIRO")||(!o&&s.includes("RETIRO"))) return "Retiro de activo";
+  if(s.includes("REUBIC")) return "Reubicación";
+  if(o.includes("MANTEN")) return "Mantenimiento";
+  if(o.includes("DISPENSER")) return "Instalación dispenser";
+  if(o.includes("INSTAL")) return "Instalación cigarrera";
+  if(o.includes("PLACA")) return "Cambio de placa";
+  if(s.includes("RETIRO")) return "Retiro de activo";
+  if(s.includes("MANTEN")) return "Mantenimiento";
+  if(s.includes("INSTAL")) return /CIG|PIXEL/.test(s)?"Instalación cigarrera":"Instalación dispenser";
+  if(s.includes("PLACA")) return "Cambio de placa";
+  return "Otro";
+}
+function prep(rows){
+  return rows.map(r=>{
+    const o = {}; for(const k in r) o[k] = (k==="F_REP"||k==="F_EJE") ? r[k] : clean(r[k]);
+    o.STATUS = (o.STATUS||"").toUpperCase();
+    o.SUPERVISOR = (!o.SUPERVISOR||o.SUPERVISOR==="-") ? "Sin asignar" : o.SUPERVISOR;
+    o.ZONA = (!o.ZONA||o.ZONA==="-") ? "Sin zona" : o.ZONA;
+    o.VENDEDOR = (!o.VENDEDOR||o.VENDEDOR==="-") ? "" : o.VENDEDOR;
+    o.TIENDA = o.TIENDA.toUpperCase();
+    o.TIPO = tipo(o.OT,o.DETALLE);
+    o.DETALLE = o.DETALLE || o.OT;
+    o.DISTRITO = (o.DISTRITO||"").toUpperCase();
+    o.EQUIPO = (o.EQUIPO||"").toUpperCase();
+    o.COMENT = (o.COMENT && o.COMENT!=="-") ? o.COMENT : "";
+    o.LINK = /^https?:/i.test(o.LINK||"") ? o.LINK : "";
+    o.CONQ = (o.A_CONQ||"").toLowerCase().startsWith("s") ? "Sí" : "No";
+    o.OBS = /^any/i.test(o.OBS) ? "Cualquier hora/día" : o.OBS;
+    o.LEAD = (o.F_REP && o.F_EJE) ? Math.round((new Date(o.F_EJE)-new Date(o.F_REP))/864e5) : null;
+    return o;
+  });
+}
+let DATA = prep(RAW);
+
+function fmt(d){ if(!d) return ""; const [y,m,dd]=d.split("-"); return `${+dd} ${MES[+m-1]}`; }
+function weekKey(d){ const t=new Date(d+"T00:00:00"); const day=(t.getDay()+6)%7; t.setDate(t.getDate()-day); return t.toISOString().slice(0,10); }
+function uniq(a){ return [...new Set(a)].filter(x=>x!=="").sort(); }
+function fillSel(id, vals, order){
+  const el=document.getElementById(id), cur=el.value;
+  const v = order ? order.filter(x=>vals.includes(x)).concat(vals.filter(x=>!order.includes(x))) : vals;
+  el.innerHTML = `<option value="">Todos</option>` + v.map(x=>`<option>${x}</option>`).join("");
+  if(v.includes(cur)) el.value=cur;
+}
+function initFilters(){
+  fillSel("fZona", uniq(DATA.map(r=>r.ZONA)));
+  fillSel("fSup", uniq(DATA.map(r=>r.SUPERVISOR)));
+  fillSel("fStatus", uniq(DATA.map(r=>r.STATUS)), SORDER);
+  fillSel("fTipo", uniq(DATA.map(r=>r.TIPO)));
+  fillSel("fEq", uniq(DATA.map(r=>r.EQUIPO)));
+  fillSel("fConq", ["Sí","No"]);
+}
+function resetF(){ ["fZona","fSup","fStatus","fTipo","fEq","fConq","fQ"].forEach(i=>document.getElementById(i).value=""); render(); }
+function filtered(){
+  const g=id=>document.getElementById(id).value;
+  const q=g("fQ").toLowerCase();
+  return DATA.filter(r=>
+    (!g("fZona")||r.ZONA===g("fZona")) && (!g("fSup")||r.SUPERVISOR===g("fSup")) &&
+    (!g("fStatus")||r.STATUS===g("fStatus")) && (!g("fTipo")||r.TIPO===g("fTipo")) &&
+    (!g("fEq")||r.EQUIPO===g("fEq")) && (!g("fConq")||r.CONQ===g("fConq")) &&
+    (!q || [r.TIENDA,r.COD_TT,r.COD_JANDY,r.DISTRITO,r.VENDEDOR,r.OT,r.SOLICITANTE].join(" ").toLowerCase().includes(q))
+  );
+}
+function cnt(rows,f){ const m={}; rows.forEach(r=>{const k=f(r); m[k]=(m[k]||0)+1;}); return m; }
+function pct(a,b){ return b? Math.round(a*100/b)+"%" : "—"; }
+
+function kpis(rows){
+  const c=cnt(rows,r=>r.STATUS);
+  const ef=c["EFECTIVO"]||0, ne=c["NO EFECTIVO"]||0, pr=c["PROGRAMADO"]||0, pp=c["POR PROGRAMAR"]||0;
+  const K=[
+    ["ok","Efectivas",ef,`de ${ef+ne} visitas ejecutadas`],
+    ["bad","No efectivas",ne,`de ${ef+ne} visitas ejecutadas`],
+    ["prog","Programadas",pr+pp,pp?`${pr} programadas · ${pp} por programar`:"en agenda"],
+    ["","% de éxito",pct(ef,ef+ne),"efectivas / ejecutadas"],
+  ];
+  document.getElementById("kpis").innerHTML=K.map(k=>`<div class="kpi ${k[0]}"><div class="l">${k[1]}</div><div class="v">${k[2]}</div><div class="s">${k[3]}</div></div>`).join("");
+}
+function mk(id,cfg){ if(charts[id]) charts[id].destroy(); charts[id]=new Chart(document.getElementById(id),cfg); }
+const baseOpt = {responsive:true,maintainAspectRatio:false,plugins:{legend:{position:"bottom",labels:{boxWidth:12,font:{size:11}}}}};
+function stackedBy(rows, keyF, labels){
+  const ds = SORDER.map(s=>({label:s,backgroundColor:SC[s],data:labels.map(l=>rows.filter(r=>keyF(r)===l&&r.STATUS===s).length),borderRadius:3})).filter(d=>d.data.some(x=>x));
+  return {type:"bar",data:{labels,datasets:ds},options:{...baseOpt,indexAxis:"y",scales:{x:{stacked:true,ticks:{precision:0}},y:{stacked:true,ticks:{autoSkip:false,font:{size:11}},grid:{display:false}}}}};
+}
+function charts_(rows){
+  const c=cnt(rows,r=>r.STATUS); const sl=SORDER.filter(s=>c[s]);
+  mk("chStatus",{type:"doughnut",data:{labels:sl.map(s=>`${s} (${c[s]})`),datasets:[{data:sl.map(s=>c[s]),backgroundColor:sl.map(s=>SC[s]),borderWidth:2}]},options:{...baseOpt,cutout:"60%"}});
+  const tl=Object.entries(cnt(rows,r=>r.TIPO)).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);
+  mk("chTipo",stackedBy(rows,r=>r.TIPO,tl));
+  const zl=Object.entries(cnt(rows,r=>r.ZONA)).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);
+  mk("chZona",stackedBy(rows,r=>r.ZONA,zl));
+}
+function fillT(id,rows){
+  rows=[...rows].sort((a,b)=>(a.F_EJE||"").localeCompare(b.F_EJE||""));
+  const foto=r=>r.LINK?`<a href="${r.LINK}" target="_blank" rel="noopener" class="lnk">Ver foto</a>`:'<span class="muted">—</span>';
+  const extra={tNo:r=>`<td class="mot">${r.COMENT||'<span class="muted">—</span>'}</td><td>${foto(r)}</td>`,
+               tProg:r=>`<td class="muted">${r.OBS}</td>`, tEf:r=>`<td>${foto(r)}</td>`}[id];
+  const nc={tNo:11,tProg:10,tEf:10}[id];
+  document.getElementById(id).innerHTML = rows.length ? rows.map(r=>`<tr>
+    <td>${fmt(r.F_EJE)}${r.STATUS==="POR PROGRAMAR"?' <span class="pill p-POR">POR PROG.</span>':""}</td><td>${r.COD_TT}</td>
+    <td><b>${r.TIENDA}</b>${r.CONQ==="Sí"?'<span class="tag c">Conquista</span>':""}</td><td>${r.DISTRITO}</td><td>${r.ZONA}</td><td>${r.SUPERVISOR}</td>
+    <td>${r.TIPO}</td><td class="muted">${r.DETALLE}</td><td>${r.EQUIPO}</td>${extra(r)}</tr>`).join("")
+    : `<tr><td colspan="${nc}" class="muted">Sin registros con estos filtros.</td></tr>`;
+  document.getElementById("n_"+id).textContent=`· ${rows.length} registros`;
+}
+function render(){ const r=filtered(); kpis(r); charts_(r);
+  fillT("tNo",r.filter(x=>x.STATUS==="NO EFECTIVO"));
+  fillT("tProg",r.filter(x=>x.STATUS==="PROGRAMADO"||x.STATUS==="POR PROGRAMAR"));
+  fillT("tEf",r.filter(x=>x.STATUS==="EFECTIVO"));
+  const ds=DATA.map(r=>r.F_EJE).filter(Boolean).sort();
+  document.getElementById("sub").textContent=`TT Audit · BAT · ${DATA.length} visitas · ejecución ${fmt(ds[0])} – ${fmt(ds[ds.length-1])}`;
+}
+["fZona","fSup","fStatus","fTipo","fEq","fConq"].forEach(i=>document.getElementById(i).onchange=render);
+document.getElementById("fQ").oninput=render;
+
+function exportCSV(){
+  const rows=filtered(), K=["F_EJE","STATUS","COD_TT","TIENDA","DISTRITO","ZONA","SUPERVISOR","VENDEDOR","TIPO","OT","EQUIPO","OBS","F_REP","CONQ"];
+  const csv=[K.join(";")].concat(rows.map(r=>K.map(k=>`"${String(r[k]??"").replace(/"/g,'""')}"`).join(";"))).join("\n");
+  const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob(["﻿"+csv],{type:"text/csv"})); a.download="planning_conquista_filtrado.csv"; a.click();
+}
+
+// ---- Descargar Excel (respeta filtros) ----
+let DL=null;
+if(window.claude && typeof window.claude.use==="function"){ window.claude.use("downloads").then(d=>{DL=d;}).catch(()=>{}); }
+function hoja(rows,cols){
+  const H=cols.map(c=>c[0]);
+  const ws=XLSX.utils.aoa_to_sheet([H].concat(rows.map(r=>cols.map(c=>c[1](r)))));
+  ws["!cols"]=cols.map(c=>({wch:c[2]||14}));
+  rows.forEach((r,i)=>{ const j=cols.findIndex(c=>c[0]==="Foto"); if(j>=0&&r.LINK){ const a=XLSX.utils.encode_cell({r:i+1,c:j}); ws[a]={t:"s",v:"Ver foto",l:{Target:r.LINK}}; } });
+  ws["!autofilter"]={ref:XLSX.utils.encode_range({s:{r:0,c:0},e:{r:rows.length,c:cols.length-1}})};
+  return ws;
+}
+async function descargarExcel(){
+  const rows=filtered().slice().sort((a,b)=>(a.F_EJE||"").localeCompare(b.F_EJE||""));
+  const base=[["F. Ejecución",r=>r.F_EJE||"",12],["Status",r=>r.STATUS,14],["Cód. TT",r=>r.COD_TT,10],["Tienda",r=>r.TIENDA,38],["Distrito",r=>r.DISTRITO,20],["Zona",r=>r.ZONA,10],["Supervisor",r=>r.SUPERVISOR,18],["Vendedor",r=>r.VENDEDOR,22],["Tipo de trabajo",r=>r.TIPO,20],["Detalle",r=>r.DETALLE,40],["Equipo",r=>r.EQUIPO,8],["Conquista",r=>r.CONQ,10]];
+  const c=cnt(rows,r=>r.STATUS), ef=c["EFECTIVO"]||0, ne=c["NO EFECTIVO"]||0, pr=(c["PROGRAMADO"]||0)+(c["POR PROGRAMAR"]||0);
+  const wb=XLSX.utils.book_new();
+  const res=[["PLANNING CONQUISTA — DICIEMBRE 2026"],["Generado",new Date().toLocaleString("es-PE")],[],["Indicador","Valor"],["Efectivas",ef],["No efectivas",ne],["Programadas",pr],["% de éxito",ef+ne?Math.round(ef*1000/(ef+ne))/10+"%":"—"],[],["Zona","Efectivo","No efectivo","Programado","Total"]];
+  uniq(rows.map(r=>r.ZONA)).forEach(z=>{const rr=rows.filter(r=>r.ZONA===z);res.push([z,rr.filter(r=>r.STATUS==="EFECTIVO").length,rr.filter(r=>r.STATUS==="NO EFECTIVO").length,rr.filter(r=>r.STATUS==="PROGRAMADO"||r.STATUS==="POR PROGRAMAR").length,rr.length]);});
+  res.push([],["Tipo de trabajo","Efectivo","No efectivo","Programado","Total"]);
+  uniq(rows.map(r=>r.TIPO)).forEach(z=>{const rr=rows.filter(r=>r.TIPO===z);res.push([z,rr.filter(r=>r.STATUS==="EFECTIVO").length,rr.filter(r=>r.STATUS==="NO EFECTIVO").length,rr.filter(r=>r.STATUS==="PROGRAMADO"||r.STATUS==="POR PROGRAMAR").length,rr.length]);});
+  const wr=XLSX.utils.aoa_to_sheet(res); wr["!cols"]=[{wch:26},{wch:12},{wch:12},{wch:12},{wch:8}];
+  XLSX.utils.book_append_sheet(wb,wr,"Resumen");
+  XLSX.utils.book_append_sheet(wb,hoja(rows.filter(r=>r.STATUS==="NO EFECTIVO"),base.concat([["Motivo",r=>r.COMENT,40],["Foto",r=>"",10]])),"No efectivas");
+  XLSX.utils.book_append_sheet(wb,hoja(rows.filter(r=>r.STATUS==="PROGRAMADO"||r.STATUS==="POR PROGRAMAR"),base.concat([["Horario / Obs.",r=>r.OBS,30]])),"Programadas");
+  XLSX.utils.book_append_sheet(wb,hoja(rows.filter(r=>r.STATUS==="EFECTIVO"),base.concat([["Foto",r=>"",10]])),"Efectivas");
+  XLSX.utils.book_append_sheet(wb,hoja(rows,base.concat([["Horario / Obs.",r=>r.OBS,30],["Motivo",r=>r.COMENT,40],["F. Reporte",r=>r.F_REP||"",12],["Foto",r=>"",10]])),"Base completa");
+  const f=new Date(); const name=`Planning_Conquista_${f.getFullYear()}${String(f.getMonth()+1).padStart(2,"0")}${String(f.getDate()).padStart(2,"0")}.xlsx`;
+  const buf=XLSX.write(wb,{bookType:"xlsx",type:"array"});
+  if(DL){
+    try{ await DL.save({filename:name,data:new Blob([buf])}); }
+    catch(e){ if(e&&e.code==="declined") return; if(e&&e.code==="host_unavailable") alert("Esta app no puede guardar archivos. Abre el dashboard en un navegador o computadora."); else alert("No se pudo descargar: "+(e&&e.message||e)); }
+  } else if(window.claude){
+    alert("La descarga no está disponible en esta vista.");
+  } else {
+    XLSX.writeFile(wb,name);
+  }
+}
+initFilters(); render();
+document.getElementById("foot").textContent="Fuente: PLANNING_CONQUISTA_DICIEMBRE_3 · hoja BBDD";
+</script>
+</body>
+</html>
